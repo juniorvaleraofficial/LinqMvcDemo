@@ -1,0 +1,71 @@
+﻿@model LinqMvcDemo.Controllers.ProductsIndexVm
+@{
+    ViewData["Title"] = "Productos";
+    int pageCount = (int)Math.Ceiling((double)Model.Total / Model.PageSize);
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form method="get" class="mb-3" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <input name="search" value="@Model.Search" placeholder="Buscar por nombre..." />
+    <select name="category">
+        <option value="">(Todas las categorías)</option>
+        @foreach (var c in Model.Items.Select(x => x.Category).Distinct())
+        {
+            <option value="@c" selected="@(Model.Category == c)">@c</option>
+        }
+    </select>
+    <label>
+        <input type="checkbox" name="onlyInStock" value="true" @(Model.OnlyInStock ? "checked" : "") />
+        Solo con stock
+    </label>
+    <select name="sort">
+        <option value="">Orden por Id</option>
+        <option value="name" selected="@(Model.Sort == "name")">Orden por nombre</option>
+        <option value="price" selected="@(Model.Sort == "price")">Orden por precio</option>
+    </select>
+    <input type="hidden" name="pageSize" value="@Model.PageSize" />
+    <button type="submit">Aplicar</button>
+</form>
+
+<table border="1" cellpadding="6" cellspacing="0">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nombre</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Categoría</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model.Items)
+        {
+            <tr>
+                <td>@p.Id</td>
+                <td>@p.Name</td>
+                <td>@p.PriceLabel</td>
+                <td>@p.Stock</td>
+                <td>@p.Category</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div style="margin-top:12px; display:flex; gap:8px; align-items:center;">
+    <span>Página @Model.Page de @pageCount</span>
+    <div>
+        @for (int i = 1; i <= pageCount; i++)
+        {
+            <a href="?search=@Model.Search&category=@Model.Category&onlyInStock=@Model.OnlyInStock&sort=@Model.Sort&page=@i&pageSize=@Model.PageSize"
+               style="margin-right:6px; @(i == Model.Page ? "font-weight:bold; text-decoration:underline;" : "")">
+                @i
+            </a>
+        }
+    </div>
+</div>
+
+<p style="margin-top:16px; font-style:italic;">
+    * Nota LINQ: El filtrado/orden/paginación se definió primero como receta (IQueryable).
+    La consulta real se ejecutó recién al materializar con <code>ToListAsync()</code>.
+</p>
